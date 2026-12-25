@@ -1,0 +1,33 @@
+{
+  "agencyName": "SMARTY",
+  "founder": "Krishna",
+  "whatsapp": "9286839266",
+  "whatsappUrl": "https://wa.me/919286839266",
+  "telegramBot": "@smarty_krish_bot",
+  "telegramUrl": "https://t.me/smarty_krish_bot",
+  "youtubeUrl": "https://www.youtube.com/@Smart_Gyan-officially",
+  "upiId": "8449404091-w6da@ibl",
+  "advancePercent": 50,
+  "promoNetwork": [
+    { "handle": "@ragnor404", "followers": "283K" },
+    { "handle": "@farzivlog44", "followers": "83K" },
+    { "handle": "@jaani13dushman", "followers": "70K" },
+    { "handle": "@imsumit41", "followers": "19K" }
+  ],
+  "services": [
+    { "id": "website", "name": "Website (1 Page)", "price": 4999, "unit": "site", "delivery": "3–5 din", "keywords": ["website", "web", "site", "landing page", "1 page", "dukaan website"] },
+    { "id": "ai-bot", "name": "AI / Telegram Bot", "price": 2999, "unit": "setup", "delivery": "2–4 din", "keywords": ["ai bot", "telegram bot", "whatsapp bot", "chatbot", "bot", "agent"] },
+    { "id": "bulk-reels", "name": "AI Video Editing (10 Reels Bulk)", "price": 1999, "unit": "10 reels", "delivery": "10x tez (20 min AI)", "keywords": ["10 reel", "10 reels", "bulk", "10 video", "ai video edit", "ai editing"] },
+    { "id": "insta-promo", "name": "Instagram Promotion", "price": 1999, "unit": "promo", "delivery": "24–48 hrs", "keywords": ["instagram promo", "promotion", "promo", "shoutout", "reach", "ragnor"] },
+    { "id": "content-workflow", "name": "Content Workflow", "price": 1499, "unit": "setup", "delivery": "2–3 din", "keywords": ["content workflow", "content calendar", "workflow system"] },
+    { "id": "coding-tutorial", "name": "Coding / Tutorial Video", "price": 999, "unit": "video", "delivery": "2–3 din", "keywords": ["coding", "tutorial", "screen recording", "code video"] },
+    { "id": "animation", "name": "2D / 3D Animation", "price": 999, "unit": "video", "delivery": "3–5 din", "keywords": ["2d", "3d", "animation", "animated", "explainer", "cartoon"] },
+    { "id": "remotion", "name": "Remotion-style Auto Edit", "price": 599, "unit": "pack", "delivery": "1–2 din", "keywords": ["remotion", "auto edit", "auto cut", "long to short"] },
+    { "id": "faceless", "name": "Faceless Video", "price": 499, "unit": "reel", "delivery": "2 din", "keywords": ["faceless", "bina chehra"] },
+    { "id": "talking-head", "name": "Talking Head Editing", "price": 399, "unit": "video", "delivery": "1–2 din", "keywords": ["talking head", "silence cut", "coach", "teacher"] },
+    { "id": "video-edit", "name": "Video Editing", "price": 299, "unit": "reel", "delivery": "2 din", "keywords": ["video edit", "video editing", "reel edit", "editing", "watermark", "ads removal"] },
+    { "id": "graphic", "name": "Graphic Design", "price": 299, "unit": "design", "delivery": "24–48 hrs", "keywords": ["graphic", "poster", "banner", "logo", "creative", "flyer"] },
+    { "id": "thumbnail", "name": "Thumbnail Design", "price": 199, "unit": "design", "delivery": "24 ghante", "keywords": ["thumbnail", "thumb", "cover"] },
+    { "id": "voiceover", "name": "AI Voiceover", "price": 199, "unit": "audio", "delivery": "24 ghante", "keywords": ["voiceover", "voice over", "voice", "awaz", "narration"] }
+  ]
+}
