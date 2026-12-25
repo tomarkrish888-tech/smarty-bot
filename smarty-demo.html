@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SMARTY ⚡ — 6 AI Agents Demo (by Krishna)</title>
+<style>
+  :root {
+    --brand: #312e81;
+    --brand-mid: #4f46e5;
+    --accent: #facc15;
+    --wa-bg: #eef1f7;
+    --in: #ffffff;
+    --out: #e0e7ff;
+    --text: #0f172a;
+    --muted: #526074;
+    --border: #dde3ec;
+    --green: #059669;
+    --amber: #d97706;
+    --surface: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #d8dee9; color: var(--text);
+  }
+  .shell {
+    max-width: 1000px; margin: 0 auto; height: 100vh;
+    display: flex; flex-direction: column; background: var(--surface);
+    box-shadow: 0 14px 44px rgba(15,23,42,0.18);
+  }
+  .top {
+    background: linear-gradient(135deg, #1e1b4b, #3730a3 60%, #4f46e5);
+    color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .top-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: #111827;
+    display: grid; place-items: center; font-weight: 900; font-size: 18px; flex-shrink: 0;
+  }
+  .top-title { font-weight: 800; font-size: 16px; letter-spacing: -0.01em; }
+  .top-sub { font-size: 11.5px; opacity: 0.9; display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+  .dot { width: 7px; height: 7px; border-radius: 999px; background: #22c55e; display: inline-block; }
+  .top-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .top-link {
+    text-decoration: none; color: #fff; font-size: 11px; font-weight: 700;
+    background: rgba(255,255,255,0.16); padding: 5px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .top-link:hover { background: rgba(255,255,255,0.28); }
+
+  .tabs { background: #1e1b4b; display: flex; padding: 0 10px; gap: 4px; }
+  .tab {
+    flex: 1; border: 0; background: transparent; color: rgba(255,255,255,0.75);
+    padding: 10px 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    border-bottom: 3px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab.active { color: #fff; border-bottom-color: var(--accent); }
+  .cnt { background: var(--accent); color: #111827; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+
+  .panel { flex: 1; display: none; flex-direction: column; min-height: 0; overflow: hidden; }
+  .panel.active { display: flex; }
+
+  .agent-strip {
+    background: #f8fafc; border-bottom: 1px solid var(--border);
+    padding: 8px 12px; display: flex; gap: 6px; overflow-x: auto; align-items: center;
+  }
+  .agent-pill {
+    border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+    border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all 0.12s;
+  }
+  .agent-pill:hover { border-color: var(--brand-mid); background: #eef2ff; color: var(--brand); }
+
+  .chat-body {
+    flex: 1; overflow-y: auto; padding: 14px 14px 18px;
+    background-color: var(--wa-bg);
+    background-image: radial-gradient(rgba(79,70,229,0.09) 1px, transparent 1px);
+    background-size: 18px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg {
+    max-width: 84%; padding: 9px 12px 7px; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.09); font-size: 13.5px; line-height: 1.5; word-wrap: break-word;
+  }
+  .msg.in { align-self: flex-start; background: var(--in); border-top-left-radius: 3px; border: 1px solid #e2e8f0; }
+  .msg.out { align-self: flex-end; background: var(--out); border-top-right-radius: 3px; border: 1px solid #c7d2fe; }
+  .agent-tag { font-size: 10.5px; font-weight: 700; color: var(--brand-mid); margin-bottom: 3px; }
+  .msg-time { font-size: 10px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .qr-card {
+    margin-top: 8px; background: #f8fafc; border: 1px solid #dbe2ea; border-radius: 10px;
+    padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  }
+  .qr-box { background: #fff; padding: 6px; border-radius: 8px; border: 1px solid #dce3e8; line-height: 0; }
+  .qr-amt { font-size: 17px; font-weight: 800; color: var(--brand); }
+  .btn-chip {
+    border: 0; background: var(--brand-mid); color: #fff; padding: 6px 11px;
+    border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;
+  }
+  .btn-out {
+    border: 1px solid var(--brand-mid); background: #fff; color: var(--brand); padding: 5px 10px;
+    border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .srt-box {
+    margin-top: 7px; background: #0f172a; color: #e2e8f0; border-radius: 8px;
+    padding: 9px; font-family: ui-monospace, Menlo, monospace; font-size: 11px;
+    max-height: 140px; overflow: auto; white-space: pre-wrap;
+  }
+  .thumb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; margin-top: 7px; }
+  .thumb-card { background: #f1f5f9; border: 1px solid #dbe2ea; border-radius: 8px; padding: 7px; font-size: 11px; }
+  .thumb-card b { color: var(--brand-mid); display: block; margin-bottom: 2px; }
+
+  .quick-row {
+    background: #f1f5f9; padding: 7px 10px; display: flex; gap: 6px; overflow-x: auto;
+    border-top: 1px solid var(--border);
+  }
+  .q-chip {
+    border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+    border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer; white-space: nowrap;
+  }
+  .q-chip:hover { background: #eef2ff; border-color: var(--brand-mid); }
+
+  .composer {
+    background: #f8fafc; padding: 9px 11px; display: flex; gap: 8px; align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  .composer input {
+    flex: 1; border: 1px solid #cbd5e1; border-radius: 999px; padding: 10px 15px; font-size: 13.5px;
+    outline: none; background: #fff;
+  }
+  .composer input:focus { border-color: var(--brand-mid); }
+  .send-btn {
+    border: 0; background: var(--brand-mid); color: #fff; width: 42px; height: 42px;
+    border-radius: 999px; cursor: pointer; display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--brand); }
+
+  .scroll-panel { flex: 1; overflow-y: auto; padding: 16px; background: #f3f6fb; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .kpi-l { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .kpi-v { font-size: 21px; font-weight: 800; margin-top: 3px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 10px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center; }
+  .row {
+    border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; background: #fafbff;
+  }
+  .badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; display: inline-block; }
+  .b-paid { background: #dcfce7; color: #166534; }
+  .b-pend { background: #fef3c7; color: #92400e; }
+  .b-hot { background: #fee2e2; color: #991b1b; }
+  .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .svc-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fafbff; font-size: 12.5px; }
+  .svc-card strong { display: block; color: var(--brand); font-size: 13px; }
+  .field { margin-bottom: 9px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+  .field input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .btn-primary { border: 0; background: var(--brand-mid); color: #fff; padding: 10px 16px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+  .btn-sm { border: 0; background: var(--green); color: #fff; padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .foot-credit { background: #fff; border-top: 1px solid var(--border); padding: 5px 12px; font-size: 10.5px; color: var(--muted); text-align: center; }
+  .toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; z-index: 99; }
+  @media (max-width: 640px) { .top-links { display: none; } .msg { max-width: 92%; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="top-left">
+      <div class="avatar">⚡</div>
+      <div>
+        <div class="top-title" id="hdr-name">SMARTY — 6 AI Agents</div>
+        <div class="top-sub"><span class="dot"></span> Founded by Krishna · 4.5L+ Reach · 24×7 AI Staff</div>
+      </div>
+    </div>
+    <div class="top-links">
+      <a class="top-link" href="https://t.me/smarty_krish_bot" target="_blank">🤖 Telegram Bot</a>
+      <a class="top-link" href="https://wa.me/919286839266" target="_blank">💬 WhatsApp</a>
+      <a class="top-link" href="https://www.youtube.com/@Smart_Gyan-officially" target="_blank">▶️ YouTube</a>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="chat">🤖 6 AI Agents Chat</button>
+    <button class="tab" data-tab="owner">📊 Krishna Hisaab <span class="cnt" id="owner-badge">0</span></button>
+    <button class="tab" data-tab="services">💼 14 Services &amp; Settings</button>
+  </nav>
+
+  <!-- TAB 1: CHAT -->
+  <section class="panel active" id="panel-chat">
+    <div class="agent-strip">
+      <button class="agent-pill" data-send="Saari services aur price batao">💼 Sales Agent</button>
+      <button class="agent-pill" data-send="50% advance rule aur Instagram promotion pages batao">💬 Support Agent</button>
+      <button class="agent-pill" data-send="1 Website order karna hai, mera naam Aman, phone 9876543210">📋 Order Agent</button>
+      <button class="agent-pill" data-send="UPI payment link bhej do">💰 Payment Agent</button>
+      <button class="agent-pill" data-send="10 reels ₹1999 editing par reel script aur SRT banao">🎬 Content Agent</button>
+      <button class="agent-pill" data-send="Aaj ka hisaab dikhao">📊 Report Agent</button>
+    </div>
+
+    <div class="chat-body" id="chat-body"></div>
+
+    <div class="quick-row">
+      <button class="q-chip" data-send="Website ka price kya hai?">Website ₹4,999?</button>
+      <button class="q-chip" data-send="10 reels bulk editing kitne ki?">10 Reels ₹1,999?</button>
+      <button class="q-chip" data-send="AI bot aur thumbnail ka rate?">AI Bot &amp; Thumbnail?</button>
+      <button class="q-chip" data-send="Why choose SMARTY?">Why SMARTY?</button>
+      <button class="q-chip" data-send="Pending payment ka reminder bhej do">Payment Reminder</button>
+    </div>
+
+    <form class="composer" id="chat-form">
+      <input id="chat-input" placeholder="Client bankar poochho: website, bot, reel editing, promo, order, script..." autocomplete="off" />
+      <button class="send-btn" type="submit" title="Send">➤</button>
+    </form>
+  </section>
+
+  <!-- TAB 2: OWNER -->
+  <section class="panel" id="panel-owner">
+    <div class="scroll-panel" id="owner-body"></div>
+  </section>
+
+  <!-- TAB 3: SERVICES & SETTINGS -->
+  <section class="panel" id="panel-services">
+    <div class="scroll-panel" id="services-body"></div>
+  </section>
+
+  <div class="foot-credit">
+    © 2026 <b>SMARTY ⚡</b> — Founded by Krishna | UPI: <b>8449404091-w6da@ibl</b> | WhatsApp: <b>9286839266</b> | Bot: <b>@smarty_krish_bot</b>
+  </div>
+</div>
+
+<script>
+/* ---------- Pure-JS ISO/IEC 18004 QR Code Generator (Level M, v1..10) ---------- */
+const QR = (() => {
+  const SPEC = {
+    1:[26,10,1,16,0,0],2:[44,16,1,28,0,0],3:[70,26,1,44,0,0],4:[100,18,2,32,0,0],
+    5:[134,24,2,43,0,0],6:[172,16,4,27,0,0],7:[196,18,4,31,0,0],8:[242,22,2,38,2,39],
+    9:[292,22,3,36,2,37],10:[346,26,4,43,1,44]
+  };
+  const ALIGN = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let x = 1, i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+  const rsEnc = (data, ec) => {
+    let g = [1];
+    for (let i = 0; i < ec; i++) {
+      const n = new Array(g.length + 1).fill(0);
+      for (let j = 0; j < g.length; j++) { n[j] ^= g[j]; n[j + 1] ^= mul(g[j], EXP[i]); }
+      g = n;
+    }
+    const r = new Uint8Array(data.length + ec); r.set(data, 0);
+    for (let i = 0; i < data.length; i++) {
+      const c = r[i]; if (c) for (let j = 0; j < g.length; j++) r[i + j] ^= mul(g[j], c);
+    }
+    return Array.from(r.slice(data.length));
+  };
+  const fmtBits = (m) => {
+    const d = m; let rem = d << 10;
+    for (let i = 14; i >= 10; i--) if ((rem >>> i) & 1) rem ^= 0b10100110111 << (i - 10);
+    return ((d << 10) | rem) ^ 0b101010000010010;
+  };
+  const verBits = (v) => {
+    let rem = v << 12;
+    for (let i = 17; i >= 12; i--) if ((rem >>> i) & 1) rem ^= 0b1111100100101 << (i - 12);
+    return (v << 12) | rem;
+  };
+  const mfn = (m, r, c) => [
+    (r+c)%2===0, r%2===0, c%3===0, (r+c)%3===0,
+    (Math.floor(r/2)+Math.floor(c/3))%2===0, ((r*c)%2)+((r*c)%3)===0,
+    (((r*c)%2)+((r*c)%3))%2===0, (((r+c)%2)+((r*c)%3))%2===0
+  ][m];
+
+  return function svg(text, px = 154) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let v = 1;
+    for (; v <= 10; v++) {
+      const [,,g1b,g1d,g2b,g2d] = SPEC[v];
+      const maxB = Math.floor(((g1b*g1d+g2b*g2d)*8 - (4 + (v<=9?8:16))) / 8);
+      if (bytes.length <= maxB) break;
+    }
+    if (v > 10) return '';
+    const [,ec,g1b,g1d,g2b,g2d] = SPEC[v];
+    const totalData = g1b*g1d + g2b*g2d;
+    const bits = [];
+    const push = (val, len) => { for (let i = len-1; i >= 0; i--) bits.push((val>>>i)&1); };
+    push(4,4); push(bytes.length, v<=9?8:16); bytes.forEach(b=>push(b,8));
+    const term = Math.min(4, totalData*8 - bits.length); for (let i=0;i<term;i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i=0;i<bits.length;i+=8) { let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; data.push(b); }
+    for (let t=true; data.length<totalData; t=!t) data.push(t?0xec:0x11);
+    const dbs=[], ebs=[]; let off=0;
+    for (let i=0;i<g1b;i++){ const blk=data.slice(off,off+g1d); off+=g1d; dbs.push(blk); ebs.push(rsEnc(blk,ec)); }
+    for (let i=0;i<g2b;i++){ const blk=data.slice(off,off+g2d); off+=g2d; dbs.push(blk); ebs.push(rsEnc(blk,ec)); }
+    const cw=[];
+    for (let i=0;i<Math.max(g1d,g2d);i++) for (const b of dbs) if (i<b.length) cw.push(b[i]);
+    for (let i=0;i<ec;i++) for (const b of ebs) cw.push(b[i]);
+
+    const sz = 17 + v*4;
+    const g = Array.from({length:sz},()=>new Int8Array(sz).fill(-1));
+    const res = Array.from({length:sz},()=>new Uint8Array(sz));
+    const set = (r,c,val) => { if(r>=0&&c>=0&&r<sz&&c<sz){ g[r][c]=val?1:0; res[r][c]=1; } };
+    const finder = (tr,tc) => {
+      for (let r=-1;r<=7;r++) for (let c=-1;c<=7;c++) {
+        const inB = r>=0&&r<=6&&c>=0&&c<=6;
+        set(tr+r, tc+c, inB && (r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4)));
+      }
+    };
+    finder(0,0); finder(0,sz-7); finder(sz-7,0);
+    for (const r of ALIGN[v]) for (const c of ALIGN[v]) {
+      if (res[r][c]) continue;
+      for (let dr=-2;dr<=2;dr++) for (let dc=-2;dc<=2;dc++) set(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1);
+    }
+    for (let i=8;i<sz-8;i++) { if(!res[6][i]) set(6,i,i%2===0); if(!res[i][6]) set(i,6,i%2===0); }
+    set(sz-8,8,1);
+    for (let i=0;i<9;i++){ if(!res[8][i]){g[8][i]=0;res[8][i]=1;} if(!res[i][8]){g[i][8]=0;res[i][8]=1;} }
+    for (let i=0;i<8;i++){ g[8][sz-1-i]=0;res[8][sz-1-i]=1; g[sz-1-i][8]=0;res[sz-1-i][8]=1; }
+    if (v>=7) { const vb=verBits(v); for(let i=0;i<18;i++){ const b=(vb>>>i)&1; const r=Math.floor(i/3), c=sz-11+(i%3); set(r,c,b); set(c,r,b); } }
+
+    const db=[]; for (const x of cw) for (let i=7;i>=0;i--) db.push((x>>>i)&1);
+    let idx=0, up=true;
+    for (let col=sz-1;col>=1;col-=2){
+      if (col===6) col--;
+      for (let step=0;step<sz;step++){
+        const r = up ? sz-1-step : step;
+        for (let dc=0;dc<2;dc++){ const c=col-dc; if(!res[r][c]) g[r][c] = idx<db.length?db[idx++]:0; }
+      }
+      up=!up;
+    }
+
+    let bestM=0, bestS=Infinity, bestG=null;
+    for (let m=0;m<8;m++){
+      const cand = g.map(row=>Int8Array.from(row));
+      for (let r=0;r<sz;r++) for (let c=0;c<sz;c++) if(!res[r][c] && mfn(m,r,c)) cand[r][c]^=1;
+      const fb = fmtBits(m);
+      for (let i=0;i<15;i++){
+        const b=(fb>>>i)&1;
+        if (i<6) cand[i][8]=b; else if (i===6) cand[7][8]=b; else if (i===7) cand[8][8]=b; else cand[sz-15+i][8]=b;
+        if (i<8) cand[8][sz-1-i]=b; else if (i===8) cand[8][7]=b; else cand[8][14-i]=b;
+      }
+      cand[sz-8][8]=1;
+      let sc=0;
+      for (let r=0;r<sz-1;r++) for (let c=0;c<sz-1;c++) { const x=cand[r][c]; if(x===cand[r][c+1]&&x===cand[r+1][c]&&x===cand[r+1][c+1]) sc+=3; }
+      let dk=0; for (let r=0;r<sz;r++) for (let c=0;c<sz;c++) dk+=cand[r][c];
+      sc += Math.floor(Math.abs((dk*100)/(sz*sz)-50)/5)*10;
+      if (sc<bestS){ bestS=sc; bestM=m; bestG=cand; }
+    }
+    const q=3, tot=sz+q*2, p=[];
+    for (let r=0;r<sz;r++) for (let c=0;c<sz;c++) if(bestG[r][c]===1) p.push(`M${c+q},${r+q}h1v1h-1z`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tot} ${tot}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${tot}" height="${tot}" fill="#fff"/><path d="${p.join('')}" fill="#0f172a"/></svg>`;
+  };
+})();
+
+/* ---------- SMARTY Agency Config ---------- */
+let cfg = {
+  agencyName: 'SMARTY',
+  founder: 'Krishna',
+  whatsapp: '9286839266',
+  telegramBot: '@smarty_krish_bot',
+  youtube: '@Smart_Gyan-officially',
+  upiId: '8449404091-w6da@ibl',
+  advancePercent: 50,
+  services: [
+    { id: 'website', name: 'Website (1 Page)', price: 4999, unit: 'site', delivery: '3–5 din', kw: ['website','web','site','landing page','1 page'] },
+    { id: 'ai-bot', name: 'AI / Telegram Bot', price: 2999, unit: 'setup', delivery: '2–4 din', kw: ['ai bot','telegram bot','whatsapp bot','chatbot','bot','agent'] },
+    { id: 'bulk-reels', name: 'AI Video Editing (10 Reels Bulk)', price: 1999, unit: '10 reels', delivery: '10x tez', kw: ['10 reel','10 reels','bulk','10 video','ai video edit','ai editing'] },
+    { id: 'insta-promo', name: 'Instagram Promotion (4.5L+ Reach)', price: 1999, unit: 'promo', delivery: '24–48 hrs', kw: ['instagram promo','promotion','promo','shoutout','reach','ragnor'] },
+    { id: 'content-workflow', name: 'Content Workflow', price: 1499, unit: 'setup', delivery: '2–3 din', kw: ['content workflow','calendar','workflow'] },
+    { id: 'coding-tutorial', name: 'Coding / Tutorial Video', price: 999, unit: 'video', delivery: '2–3 din', kw: ['coding','tutorial','screen recording'] },
+    { id: 'animation', name: '2D / 3D Animation', price: 999, unit: 'video', delivery: '3–5 din', kw: ['2d','3d','animation','animated','explainer','cartoon'] },
+    { id: 'remotion', name: 'Remotion-style Auto Edit', price: 599, unit: 'pack', delivery: '1–2 din', kw: ['remotion','auto edit','auto cut','long to short'] },
+    { id: 'faceless', name: 'Faceless Video', price: 499, unit: 'reel', delivery: '2 din', kw: ['faceless','bina chehra'] },
+    { id: 'talking-head', name: 'Talking Head Editing', price: 399, unit: 'video', delivery: '1–2 din', kw: ['talking head','silence cut','coach','teacher'] },
+    { id: 'video-edit', name: 'Video Editing', price: 299, unit: 'reel', delivery: '2 din', kw: ['video edit','video editing','reel edit','editing','watermark','ads removal'] },
+    { id: 'graphic', name: 'Graphic Design', price: 299, unit: 'design', delivery: '24–48 hrs', kw: ['graphic','poster','banner','logo','creative'] },
+    { id: 'thumbnail', name: 'Thumbnail Design', price: 199, unit: 'design', delivery: '24 ghante', kw: ['thumbnail','thumb','cover'] },
+    { id: 'voiceover', name: 'AI Voiceover', price: 199, unit: 'audio', delivery: '24 ghante', kw: ['voiceover','voice over','voice','awaz','narration'] }
+  ]
+};
+
+const state = {
+  clients: 3,
+  orders: [
+    { id: 'SMT-101', name: 'Aman Rajput', phone: '9811223344', service: 'Website (1 Page)', qty: 1, total: 4999, advance: 2500, status: 'paid', time: '10:15 AM' },
+    { id: 'SMT-102', name: 'Neha Gupta', phone: '9876112299', service: 'AI / Telegram Bot', qty: 1, total: 2999, advance: 1500, status: 'pending', time: '11:40 AM' }
+  ],
+  alerts: [
+    { id: 'A1', title: '🔥 Hot Lead — Promo Network (Sample)', msg: 'Riya Verma — @ragnor404 (283K) + 4 pages par promo poocha.', time: '11:20 AM', hot: true },
+    { id: 'A2', title: '📦 Naya Order: SMT-102 (Sample)', msg: 'Neha Gupta — AI / Telegram Bot (₹2,999) · 50% Advance ₹1,500 pending.', time: '11:40 AM', hot: true }
+  ],
+  messages: []
+};
+
+const inr = (n) => '₹' + (Number(n)||0).toLocaleString('en-IN');
+const nowT = () => new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+const esc = (s) => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const md = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/\n/g,'<br>');
+const toast = (m) => { const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); };
+
+function addMsg(role, text, opts = {}) {
+  state.messages.push({ role, text, agent: opts.agent||'', qr: opts.qr||null, srt: opts.srt||null, thumbs: opts.thumbs||null, copyText: opts.copyText||'', time: nowT() });
+  renderChat();
+}
+
+function matchSvc(text) {
+  const s = text.toLowerCase();
+  const pairs = [];
+  for (const svc of cfg.services) for (const k of svc.kw) pairs.push([k, svc]);
+  pairs.sort((a,b)=>b[0].length-a[0].length);
+  for (const [k, svc] of pairs) if (s.includes(k)) return svc;
+  return null;
+}
+function fmtSrt(sec) {
+  const ms = Math.round(sec * 1000);
+  const h = String(Math.floor(ms/3600000)).padStart(2,'0');
+  const m = String(Math.floor((ms%3600000)/60000)).padStart(2,'0');
+  const s = String(Math.floor((ms%60000)/1000)).padStart(2,'0');
+  const r = String(ms%1000).padStart(3,'0');
+  return `${h}:${m}:${s},${r}`;
+}
+
+function handleMsg(raw) {
+  const text = raw.trim();
+  if (!text) return;
+  const s = text.toLowerCase();
+  addMsg('out', text);
+
+  // 1. Report Agent
+  if (/(report|hisaab|hisab|aaj ka|revenue)/.test(s)) {
+    const totVal = state.orders.reduce((a,o)=>a+o.total,0);
+    const advPaid = state.orders.filter(o=>o.status==='paid').reduce((a,o)=>a+o.advance,0);
+    const advPend = state.orders.filter(o=>o.status!=='paid').reduce((a,o)=>a+o.advance,0);
+    return setTimeout(() => addMsg('in',
+      `📊 **SMARTY — Aaj ka Hisaab (by Krishna)**\n\n• **Clients / Leads:** ${state.clients}\n• **Total Orders:** ${state.orders.length}\n• **Total Project Value:** **${inr(totVal)}**\n• **50% Advance Received:** **${inr(advPaid)}**\n• **50% Advance Pending:** **${inr(advPend)}**\n\n*(Krishna Hisaab tab mein Mark Paid button aur saare alerts dekhein!)*`,
+      { agent: '📊 Report Agent' }
+    ), 250);
+  }
+
+  // 2. Content Agent (Script + .SRT + 5 Thumbnails)
+  if (/(script|srt|subtitle|reel script|video idea)/.test(s)) {
+    const topic = text.replace(/\b(par|pe|reel|script|aur|srt|subtitle|banao|likho|do|ke liye)\b/gi,' ').replace(/\s+/g,' ').trim() || 'SMARTY AI Services';
+    const lines = [
+      `Ruko! ${topic} ke liye bade agency bill kyun de rahe ho?`,
+      `SMARTY mein hum AI se 10x tez kaam karte hain — 2 ghante ka kaam sirf 20 min mein!`,
+      `1-Page Website ₹4,999, AI Bot ₹2,999, 10 Reels Bulk ₹1,999 aur Thumbnail ₹199.`,
+      `Har order par Krishna ki 100% quality check — 50% advance, baki delivery par!`,
+      `Abhi WhatsApp karo 9286839266 par ya try karo @smarty_krish_bot!`
+    ];
+    const srt = lines.map((l,i)=>`${i+1}\n${fmtSrt(i*6)} --> ${fmtSrt(i*6+5.7)}\n${l}`).join('\n\n') + '\n';
+    const thumbs = [
+      { t: '2 HR → 20 MIN!', d: 'Clock vs glowing AI editor badge' },
+      { t: '10 REELS ₹1,999', d: 'Stack of 10 reels + yellow price stamp' },
+      { t: '24×7 AI STAFF', d: 'Phone showing WhatsApp + Telegram auto-replies' },
+      { t: 'BIG BILL? STOP!', d: 'Red X on agency quote vs green SMARTY card' },
+      { t: '4.5L+ REACH', d: '4 Instagram pages screenshot grid + rocket' }
+    ];
+    return setTimeout(() => addMsg('in',
+      `🎬 **Content Pack Ready: ${topic}** (30s Reel)\n\n${lines.map((l,i)=>`**[${i===0?'HOOK':i===lines.length-1?'CTA':'SCENE '+i}]** ${l}`).join('\n')}\n\nNiche timed **.SRT subtitles** download karein aur **5 Thumbnail Ideas** dekhein:`,
+      { agent: '🎬 Content Agent', srt: { name: 'smarty-reel.srt', text: srt }, thumbs }
+    ), 280);
+  }
+
+  // 3. Payment Agent (Reminder / UTR / UPI QR)
+  if (/(reminder|pending|baaki|yaad)/.test(s)) {
+    const pend = state.orders.find(o=>o.status!=='paid');
+    if (!pend) return setTimeout(()=>addMsg('in','🎉 Sabhi 50% advance payments received hain!',{agent:'💰 Payment Agent'}),220);
+    const upi = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=SMARTY&am=${pend.advance.toFixed(2)}&cu=INR&tn=${pend.id}`;
+    const msg = `Namaste ${pend.name} ji 🙏\nSMARTY par aapke order ${pend.id} (${pend.service}) ka ${cfg.advancePercent}% advance ${inr(pend.advance)} pending hai.\nUPI Pay: ${upi}\nUPI ID: ${cfg.upiId}\nAdvance aate hi kaam shuru ho jayega! — Krishna (SMARTY)`;
+    return setTimeout(()=>addMsg('in',`🔔 **WhatsApp Payment Reminder Ready:**\n\n"${msg}"`,{agent:'💰 Payment Agent',copyText:msg}),250);
+  }
+  if (/(utr|verify)/.test(s) && /\d{8,}/.test(s)) {
+    const utr = (s.match(/(\d{10,16})/)||['',''])[1];
+    state.alerts.unshift({ id:'A'+Date.now(), title:'💰 UTR Received', msg:`Client ne UTR ${utr} bheja — PhonePe check karke Mark Paid dabao!`, time:nowT(), hot:true });
+    updateUI();
+    return setTimeout(()=>addMsg('in',`🕒 **UTR mil gaya:** **${utr}**\n\nKrishna ko alert bhej diya hai — bank app mein check hote hi project start ho jayega!`,{agent:'💰 Payment Agent'}),240);
+  }
+  if (/(upi|payment link|qr|pay link)/.test(s)) {
+    const pend = state.orders.find(o=>o.status!=='paid') || state.orders[0];
+    const amt = pend ? pend.advance : 1500;
+    const lbl = pend ? pend.id : 'SMARTY-ADV';
+    const upi = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=SMARTY&am=${amt.toFixed(2)}&cu=INR&tn=${encodeURIComponent(lbl)}`;
+    return setTimeout(()=>addMsg('in',
+      `💰 **50% Advance UPI Link Ready (${lbl})**\nAmount: **${inr(amt)}**\nUPI ID: **${cfg.upiId}**\n\nQR scan karke pay karein aur UTR/screenshot bhej dein!`,
+      { agent:'💰 Payment Agent', qr:{ amt, upi, svg:QR(upi, 152) } }
+    ), 260);
+  }
+
+  // 4. Order Agent
+  const svc = matchSvc(text);
+  const phone = (text.match(/([6-9]\d{9})/)||[])[1]||'';
+  if (/(order|book|banwana|banwani|lena hai)/.test(s)) {
+    const nm = (text.match(/(?:naam|name|main|i am)\s*[:=-]?\s*([A-Za-z]+(?:\s+[A-Za-z]+)?)/i)||[])[1]||'';
+    const name = nm.split(/\s+/).filter(w=>!/^(hai|phone|order|se|ka|ki|ke)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');
+    const missing = [];
+    if (!name) missing.push('Aapka Naam');
+    if (!phone) missing.push('10-digit Mobile Number');
+    if (!svc) missing.push('Service ka naam (Website / AI Bot / Reels / Thumbnail / Promo...)');
+    if (missing.length) {
+      return setTimeout(()=>addMsg('in',
+        `Order confirm karne ke liye bas yeh bhej dijiye:\n• ${missing.join('\n• ')}\n\nExample: *"1 Website order karna hai, mera naam Aman, phone 9876543210"*`,
+        { agent:'📋 Order Agent' }
+      ), 220);
+    }
+    const qm = text.match(/\b(\d{1,2})\s*(?:pc|reel|thumb|logo|poster|site|bot|video|design)?\b/i);
+    const qty = qm && Number(qm[1]) <= 20 ? Math.max(1, Number(qm[1])) : 1;
+    const total = svc.price * qty;
+    const adv = Math.ceil((total * cfg.advancePercent)/100);
+    const ord = { id:'SMT-'+(101+state.orders.length), name, phone, service:svc.name, qty, total, advance:adv, status:'pending', time:nowT() };
+    state.orders.unshift(ord);
+    state.clients += 1;
+    state.alerts.unshift({ id:'A'+Date.now(), title:`📦 Naya Order: ${ord.id}`, msg:`${name} (${phone}) — ${svc.name} × ${qty} · Total ${inr(total)} (50% Adv ${inr(adv)})`, time:nowT(), hot:true });
+    updateUI();
+    const upi = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=SMARTY&am=${adv.toFixed(2)}&cu=INR&tn=${ord.id}`;
+    return setTimeout(()=>addMsg('in',
+      `✅ **Order Confirm: ${ord.id}**\n\n• **Client:** ${name} (${phone})\n• **Service:** ${svc.name} × ${qty}\n• **Total Price:** ${inr(total)}\n• **${cfg.advancePercent}% Advance (Kaam shuru karne ke liye):** **${inr(adv)}**\n• **Baki Payment:** Delivery par (${inr(total-adv)})\n\nKrishna ko **Alert** bhej diya gaya hai! Start karne ke liye UPI QR scan karein:`,
+      { agent:'📋 Order Agent → 💰 Payment Agent', qr:{ amt:adv, upi, svg:QR(upi, 148) } }
+    ), 290);
+  }
+
+  // 5. Support Agent (HI + EN)
+  if (/(50%|advance|rule|process|promo|pages|ragnor|followers|revision|quality|why|kyu|krishna|contact|youtube|telegram|delivery)/.test(s)) {
+    const lines = [];
+    if (/(50%|advance|rule|process)/.test(s)) lines.push(`💳 **Process:** Baat → Written Price → **50% Advance** → Kaam + Check → Baki 50% Delivery par.`);
+    if (/(promo|pages|ragnor|followers)/.test(s)) lines.push(`📣 **4.5L+ Instagram Network:** @ragnor404 (283K), @farzivlog44 (83K), @jaani13dushman (70K), @imsumit41 (19K) — Full views report · Starting ₹1,999 *(Pehle 2 promo FREE!)*`);
+    if (/(revision|quality)/.test(s)) lines.push(`✅ **Quality:** 100% manual quality check + Thumbnails mein 2 free revisions!`);
+    if (/(why|kyu|krishna)/.test(s)) lines.push(`⚡ **Why SMARTY?** Student founder Krishna — AI se **10x tez** kaam (2 ghante → 20 min), isliye sasta aur fast!`);
+    if (/(delivery)/.test(s)) lines.push(`🚀 **Delivery:** Thumbnail 24h | Reels 2 din | Website 3–5 din | Bot 2–4 din.`);
+    if (/(contact|youtube|telegram)/.test(s) || !lines.length) lines.push(`📞 **Contact:** WhatsApp **${cfg.whatsapp}** | Bot **${cfg.telegramBot}** | YouTube **${cfg.youtube}**`);
+    return setTimeout(()=>addMsg('in', lines.join('\n\n'), { agent:'💬 Support Agent (HI+EN)' }), 240);
+  }
+
+  // 6. Sales Agent
+  if (svc) {
+    const adv = Math.ceil((svc.price * cfg.advancePercent)/100);
+    return setTimeout(()=>addMsg('in',
+      `👋 **${svc.name}** starts at **${inr(svc.price)}** / ${svc.unit}\n• **Delivery:** ${svc.delivery}\n• **50% Advance:** **${inr(adv)}** (baki delivery par)\n\nOrder karne ke liye likho: *"1 ${svc.name} order, mera naam..., 10-digit phone"*`,
+      { agent:'💼 Sales Agent' }
+    ), 240);
+  }
+
+  const list = cfg.services.slice(0, 8).map(x=>`• **${x.name}** — **${inr(x.price)}** (${x.unit})`).join('\n');
+  setTimeout(()=>addMsg('in',
+    `👋 Namaste! **SMARTY ⚡** (by Krishna) mein swagat hai!\n\nHamari popular services:\n${list}\n\n*(Total **14 services** — sabhi "14 Services" tab mein dekhein! Rule: 50% advance, baki delivery par.)*`,
+    { agent:'💼 Sales Agent' }
+  ), 240);
+}
+
+function renderChat() {
+  const box = document.getElementById('chat-body');
+  box.innerHTML = state.messages.map(m => {
+    const qrHtml = m.qr ? `
+      <div class="qr-card">
+        <div class="qr-box">${m.qr.svg}</div>
+        <div class="qr-amt">${inr(m.qr.amt)}</div>
+        <div style="font-size:11px;color:#526074">UPI: <b>${esc(cfg.upiId)}</b></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <a class="btn-chip" href="${esc(m.qr.upi)}">Open UPI App</a>
+          <button class="btn-out" data-copy="${esc(m.qr.upi)}">Copy Link</button>
+        </div>
+      </div>` : '';
+    const srtHtml = m.srt ? `
+      <div class="srt-box">${esc(m.srt.text)}</div>
+      <div style="margin-top:6px"><button class="btn-chip" data-dl="${esc(m.srt.name)}" data-srt="${esc(m.srt.text)}">⬇ Download .SRT</button></div>` : '';
+    const thumbHtml = m.thumbs ? `<div class="thumb-list">${m.thumbs.map(t=>`<div class="thumb-card"><b>${esc(t.t)}</b>${esc(t.d)}</div>`).join('')}</div>` : '';
+    const copyHtml = m.copyText ? `<div style="margin-top:6px"><button class="btn-out" data-copy="${esc(m.copyText)}">📋 Copy Reminder</button></div>` : '';
+    return `
+      <div class="msg ${m.role}">
+        ${m.agent ? `<div class="agent-tag">${esc(m.agent)}</div>` : ''}
+        <div>${md(m.text)}</div>
+        ${qrHtml}${srtHtml}${thumbHtml}${copyHtml}
+        <div class="msg-time">${esc(m.time)}</div>
+      </div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+  box.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{ navigator.clipboard?.writeText(b.dataset.copy).catch(()=>{}); toast('Copied!'); }));
+  box.querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=>{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([b.dataset.srt],{type:'text/plain'})); a.download=b.dataset.dl; a.click(); toast('Downloaded .SRT!');
+  }));
+}
+
+function renderOwner() {
+  const el = document.getElementById('owner-body');
+  const tot = state.orders.reduce((a,o)=>a+o.total,0);
+  const advPaid = state.orders.filter(o=>o.status==='paid').reduce((a,o)=>a+o.advance,0);
+  const advPend = state.orders.filter(o=>o.status!=='paid').reduce((a,o)=>a+o.advance,0);
+  el.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-l">Clients / Leads</div><div class="kpi-v">${state.clients}</div></div>
+      <div class="kpi"><div class="kpi-l">Total Orders</div><div class="kpi-v">${state.orders.length}</div></div>
+      <div class="kpi"><div class="kpi-l">Project Value</div><div class="kpi-v">${inr(tot)}</div></div>
+      <div class="kpi"><div class="kpi-l">50% Adv Received</div><div class="kpi-v" style="color:#059669">${inr(advPaid)}</div></div>
+      <div class="kpi"><div class="kpi-l">50% Adv Pending</div><div class="kpi-v" style="color:#d97706">${inr(advPend)}</div></div>
+    </div>
+    <div class="card">
+      <h3>📋 Agency Orders &amp; Advance Tracking</h3>
+      ${state.orders.map(o=>`
+        <div class="row">
+          <div>
+            <b>${esc(o.id)} — ${esc(o.name)}</b> <span class="badge ${o.status==='paid'?'b-paid':'b-pend'}">${o.status==='paid'?'ADV PAID':'ADV PENDING'}</span>
+            <div style="font-size:12.5px;color:#475569;margin-top:2px">${esc(o.service)} × ${o.qty} · Total <b>${inr(o.total)}</b> · 50% Adv <b>${inr(o.advance)}</b> · ${esc(o.phone)}</div>
+          </div>
+          ${o.status!=='paid' ? `<button class="btn-sm" data-paid="${esc(o.id)}">✓ Mark Adv Paid</button>` : ''}
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <h3>🔔 Krishna Owner Alerts</h3>
+      ${state.alerts.map(a=>`<div class="row"><div><b>${esc(a.title)}</b> <span class="badge ${a.hot?'b-hot':'b-paid'}">${esc(a.time)}</span><div style="font-size:12.5px;color:#475569;margin-top:2px">${esc(a.msg)}</div></div></div>`).join('')}
+    </div>`;
+  el.querySelectorAll('[data-paid]').forEach(b=>b.addEventListener('click',()=>{
+    const o=state.orders.find(x=>x.id===b.dataset.paid); if(o){o.status='paid'; toast(`${o.id} Advance Paid!`); updateUI();}
+  }));
+}
+
+function renderServices() {
+  const el = document.getElementById('services-body');
+  el.innerHTML = `
+    <div class="card">
+      <h3>💼 All 14 SMARTY Services</h3>
+      <div class="svc-grid">
+        ${cfg.services.map(s=>`<div class="svc-card"><strong>${esc(s.name)}</strong><div><b>${inr(s.price)}</b> / ${esc(s.unit)} · ${esc(s.delivery)}</div><div style="color:#64748b;font-size:11px">50% Advance: ${inr(Math.ceil(s.price*cfg.advancePercent/100))}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h3>⚙️ SMARTY Agency Settings</h3>
+      <form id="ag-form">
+        <div class="field"><label>Agency Name</label><input name="agencyName" value="${esc(cfg.agencyName)}" /></div>
+        <div class="field"><label>Real UPI ID (for QR code)</label><input name="upiId" value="${esc(cfg.upiId)}" /></div>
+        <div class="field"><label>WhatsApp Number</label><input name="whatsapp" value="${esc(cfg.whatsapp)}" /></div>
+        <div class="field"><label>Telegram Bot</label><input name="telegramBot" value="${esc(cfg.telegramBot)}" /></div>
+        <div class="field"><label>Advance Rule (%)</label><input type="number" name="advancePercent" value="${esc(cfg.advancePercent)}" /></div>
+        <button class="btn-primary" type="submit">💾 Save Settings</button>
+      </form>
+    </div>`;
+  el.querySelector('#ag-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    cfg.agencyName = String(fd.get('agencyName')).trim() || cfg.agencyName;
+    cfg.upiId = String(fd.get('upiId')).trim() || cfg.upiId;
+    cfg.whatsapp = String(fd.get('whatsapp')).trim() || cfg.whatsapp;
+    cfg.telegramBot = String(fd.get('telegramBot')).trim() || cfg.telegramBot;
+    cfg.advancePercent = Math.min(100, Math.max(10, Number(fd.get('advancePercent')) || 50));
+    updateUI();
+    toast('SMARTY Settings Updated!');
+  });
+}
+
+function updateUI() {
+  document.getElementById('owner-badge').textContent = String(state.orders.filter(o=>o.status!=='paid').length);
+  renderOwner();
+  renderServices();
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+b.dataset.tab));
+}));
+document.querySelectorAll('[data-send]').forEach(b=>b.addEventListener('click',()=>handleMsg(b.dataset.send)));
+document.getElementById('chat-form').addEventListener('submit',e=>{
+  e.preventDefault(); const i=document.getElementById('chat-input'); const v=i.value.trim(); if(!v) return; i.value=''; handleMsg(v);
+});
+
+updateUI();
+addMsg('in',
+  `Namaste! Main **SMARTY ⚡** (by Krishna) ka **24×7 AI Assistant** hoon.\n\n• **14 Services:** Website (₹4,999), AI Bot (₹2,999), 10 Reels Bulk (₹1,999), Thumbnail (₹199), Instagram Promo (4.5L+ reach!) & more\n• **50% Advance Rule** + Real UPI QR (**${cfg.upiId}**)\n• **6 Agents Ready:** Sales · Support · Order · Payment · Content (SRT + Thumbnails) · Report\n\nUpar kisi bhi **Agent button** par click karke live try karo 👇`,
+  { agent:'🤖 Welcome · SMARTY ⚡ 6 Agents' }
+);
+</script>
+</body>
+</html>
