@@ -1,0 +1,13 @@
+{
+  "name": "smarty-bot",
+  "version": "1.0.0",
+  "description": "SMARTY Agency FREE Bot - Telegram + Gemini AI + Google Sheets CRM",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
